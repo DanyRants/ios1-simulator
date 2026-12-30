@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Notas 2007</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:"Marker Felt","Comic Sans MS","Helvetica Neue",sans-serif}
+body{background:#fef6b3;color:#3b2614;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.leather-top{height:46px;background:linear-gradient(#6b3e26 0%,#4a2816 50%,#381c0e 100%);border-bottom:2px solid #241006;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#f5e6d3;font-weight:bold;text-shadow:0 -1px 0 rgba(0,0,0,.8);box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.btn-brown{background:linear-gradient(#855236,#4a2816);border:1px solid #241006;color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold;font-family:"Helvetica Neue",sans-serif}
+.view{flex:1;display:none;flex-direction:column;overflow:hidden}
+.view.active{display:flex}
+.paper{flex:1;position:relative;background-color:#fef6b3;background-image:linear-gradient(90deg,transparent 34px,#e88a8a 34px,#e88a8a 36px,transparent 36px),repeating-linear-gradient(transparent,transparent 27px,#d6c87a 28px);overflow-y:auto;padding:8px 14px 14px 44px}
+.note-date{font-size:11px;color:#8c734b;text-align:right;margin-bottom:6px;font-family:"Helvetica Neue",sans-serif}
+textarea{width:100%;height:calc(100% - 24px);border:none;background:transparent;resize:none;outline:none;font-size:19px;line-height:28px;color:#2b1a0c;user-select:text;-webkit-user-select:text}
+.list-item{padding:12px 14px;border-bottom:1px solid #d6c87a;display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.list-item:active{background:rgba(107,62,38,.15)}
+.bottom-pad{height:44px;background:linear-gradient(#f5e88e,#e3d164);border-top:1px solid #c2b04c;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center;font-size:20px;color:#5c3a21}
+</style>
+</head>
+<body>
+<div class="leather-top">
+  <button class="btn-brown" id="leftBtn" onclick="goBack()">Inicio</button>
+  <span id="navTitle">Notas (1)</span>
+  <button class="btn-brown" onclick="createNote()">➕ Nueva</button>
+</div>
+
+<div class="view" id="listView">
+  <div style="flex:1;overflow-y:auto" id="notesList"></div>
+</div>
+
+<div class="view active" id="editView">
+  <div class="paper">
+    <div class="note-date" id="noteDate">Hoy</div>
+    <textarea id="noteText" placeholder="Escribe una nota clásica..." oninput="saveCurrent()"></textarea>
+  </div>
+  <div class="bottom-pad">
+    <div onclick="navNote(-1)">◀</div>
+    <div onclick="mailNote()">✉️</div>
+    <div onclick="deleteNote()">🗑️</div>
+    <div onclick="navNote(1)">▶</div>
+  </div>
+</div>
+
+<script>
+let notes=JSON.parse(localStorage.getItem('ios1_notes')||'[{"text":"¡Bienvenido a Notas de iPhone OS 1.0!\\nTodo lo que escribas aquí se guarda automáticamente.","date":"30 Dic 2026"}]');
+let cur=0;
+
+function renderEditor(){
+  if(!notes.length)createNote();
+  document.getElementById('listView').classList.remove('active');
+  document.getElementById('editView').classList.add('active');
+  document.getElementById('leftBtn').textContent='Notas';
+  document.getElementById('navTitle').textContent=(notes[cur].text.split('\n')[0]||'Nueva nota').slice(0,18);
+  document.getElementById('noteDate').textContent=notes[cur].date;
+  document.getElementById('noteText').value=notes[cur].text;
+}
+
+function renderList(){
+  document.getElementById('editView').classList.remove('active');
+  document.getElementById('listView').classList.add('active');
+  document.getElementById('leftBtn').textContent='Inicio';
+  document.getElementById('navTitle').textContent=`Notas (${notes.length})`;
+  document.getElementById('notesList').innerHTML=notes.map((n,i)=>`<div class="list-item" onclick="cur=${i};renderEditor()"><b>${(n.text.split('\n')[0]||'Nueva nota').slice(0,22)}</b><small style="font-family:sans-serif;font-size:12px;color:#7a623c">${n.date}</small></div>`).join('');
+}
+
+function goBack(){
+  if(document.getElementById('editView').classList.contains('active'))renderList();
+  else location.href='1.0.html';
+}
+
+function saveCurrent(){
+  notes[cur].text=document.getElementById('noteText').value;
+  localStorage.setItem('ios1_notes',JSON.stringify(notes));
+  document.getElementById('navTitle').textContent=(notes[cur].text.split('\n')[0]||'Nueva nota').slice(0,18);
+}
+
+function createNote(){
+  const d=new Date().toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
+  notes.unshift({text:'',date:d});cur=0;
+  localStorage.setItem('ios1_notes',JSON.stringify(notes));
+  renderEditor();
+}
+
+function deleteNote(){
+  notes.splice(cur,1);
+  if(cur>=notes.length)cur=Math.max(0,notes.length-1);
+  localStorage.setItem('ios1_notes',JSON.stringify(notes));
+  renderEditor();
+}
+
+function navNote(dir){
+  if(notes.length<2)return;
+  cur=(cur+dir+notes.length)%notes.length;
+  renderEditor();
+}
+
+function mailNote(){
+  location.href='sms.html';
+}
+
+renderEditor();
+</script>
+</body>
+</html>

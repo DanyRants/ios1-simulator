@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>iPod 2007</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{background:#000;color:#000;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.nav{height:44px;background:linear-gradient(#b5c2d3 0%,#7a91b0 50%,#657e9f 51%,#587294 100%);border-bottom:1px solid #2d3642;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font-weight:bold;text-shadow:0 -1px 0 rgba(0,0,0,.6)}
+.btn-top{background:linear-gradient(#8ca0ba,#486488);border:1px solid #283444;color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold}
+.view{flex:1;display:none;flex-direction:column;overflow:hidden;background:#fff}
+.view.active{display:flex}
+.song-list{flex:1;overflow-y:auto}
+.song-item{padding:12px 14px;border-bottom:1px solid #e0e0e0;display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:16px}
+.song-item:active,.song-item.playing{background:linear-gradient(#058cf5,#015fe6);color:#fff}
+.song-sub{font-size:12px;color:#666;font-weight:normal}
+.song-item.playing .song-sub{color:#dcebff}
+.now-playing{background:radial-gradient(circle at 50% 35%,#2b2b2b,#000);color:#fff;justify-content:space-between;padding:16px;text-align:center}
+.art-box{width:210px;height:210px;margin:10px auto;border-radius:6px;background:linear-gradient(135deg,#ff9800,#e65100);box-shadow:0 12px 24px rgba(0,0,0,.9);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:78px;border:1px solid #555}
+.art-box::after{content:"";position:absolute;top:0;left:-15%;width:130%;height:48%;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.05));border-bottom-left-radius:50% 20%;border-bottom-right-radius:50% 20%}
+.scrubber{display:flex;align-items:center;gap:8px;font-size:11px;color:#ccc;margin:8px 0}
+input[type=range]{flex:1;accent-color:#4da3ff}
+.controls{background:linear-gradient(rgba(50,50,50,.9),rgba(15,15,15,.98));border:1px solid #3c3c3c;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.ctrl-btns{display:flex;justify-content:space-around;align-items:center;font-size:28px;color:#fff}
+.tabs{height:48px;background:linear-gradient(#2c2c2c 0%,#141414 50%,#000 51%);border-top:1px solid #444;display:grid;grid-template-columns:repeat(4,1fr);color:#999;font-size:10px;text-align:center}
+.tab{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.tab.active{background:rgba(255,255,255,.14);color:#fff;border-radius:6px;margin:3px}
+</style>
+</head>
+<body>
+<div class="nav">
+  <button class="btn-top" onclick="location.href='1.0.html'">Inicio</button>
+  <span id="navTitle">Canciones</span>
+  <label class="btn-top">+ MP3<input type="file" id="fileIn" accept="audio/*" multiple style="display:none" onchange="loadSongs(this.files)"></label>
+</div>
+
+<div class="view active" id="listView">
+  <div class="song-list" id="songList">
+    <div style="padding:30px 20px;text-align:center;color:#666">
+      Toca <b>+ MP3</b> arriba a la derecha para cargar canciones reales de tu iPhone.
+    </div>
+  </div>
+</div>
+
+<div class="view now-playing" id="nowView">
+  <div>
+    <div id="trackTitle" style="font-size:16px;font-weight:bold">Sin canción</div>
+    <div id="trackArtist" style="font-size:12px;color:#aaa;margin-top:2px">iPod Classic • 2007</div>
+  </div>
+  <div class="art-box">🎵</div>
+  <div>
+    <div class="scrubber"><span id="curT">0:00</span><input type="range" id="seekBar" value="0" min="0" max="100" oninput="seekAudio(this.value)"><span id="durT">0:00</span></div>
+    <div class="controls">
+      <div class="ctrl-btns">
+        <span onclick="prevSong()">⏮</span>
+        <span id="playBtn" onclick="togglePlay()" style="font-size:34px">▶</span>
+        <span onclick="nextSong()">⏭</span>
+      </div>
+      <div class="scrubber"><span>🔈</span><input type="range" min="0" max="1" step="0.05" value="1" oninput="audio.volume=this.value"><span>🔊</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tabList" onclick="switchTab('list')"><span style="font-size:18px">🎵</span><span>Canciones</span></div>
+  <div class="tab" id="tabNow" onclick="switchTab('now')"><span style="font-size:18px">💿</span><span>Ahora suena</span></div>
+  <div class="tab" onclick="switchTab('list')"><span style="font-size:18px">🎤</span><span>Artistas</span></div>
+  <div class="tab" onclick="switchTab('list')"><span style="font-size:18px">📑</span><span>Listas</span></div>
+</div>
+
+<audio id="audio"></audio>
+<script>
+const audio=document.getElementById('audio');let songs=[],idx=0;
+function switchTab(t){
+  document.getElementById('listView').classList.toggle('active',t==='list');
+  document.getElementById('nowView').classList.toggle('active',t==='now');
+  document.getElementById('tabList').classList.toggle('active',t==='list');
+  document.getElementById('tabNow').classList.toggle('active',t==='now');
+  document.getElementById('navTitle').textContent=t==='list'?'Canciones':'Ahora suena';
+}
+function loadSongs(files){
+  for(let f of files)songs.push({name:f.name.replace(/\.[^/.]+$/,""),url:URL.createObjectURL(f)});
+  renderList();if(songs.length)playIndex(0);
+}
+function renderList(){
+  const list=document.getElementById('songList');
+  list.innerHTML=songs.map((s,i)=>`<div class="song-item ${i===idx?'playing':''}" onclick="playIndex(${i})"><div><div>${s.name}</div><div class="song-sub">iPod Audio</div></div><span>›</span></div>`).join('');
+}
+function playIndex(i){
+  idx=i;audio.src=songs[i].url;audio.play();
+  document.getElementById('trackTitle').textContent=songs[i].name;
+  document.getElementById('playBtn').textContent='⏸';
+  renderList();switchTab('now');
+}
+function togglePlay(){if(!songs.length)return;if(audio.paused){audio.play();document.getElementById('playBtn').textContent='⏸'}else{audio.pause();document.getElementById('playBtn').textContent='▶'}}
+function nextSong(){if(songs.length)playIndex((idx+1)%songs.length)}
+function prevSong(){if(songs.length)playIndex((idx-1+songs.length)%songs.length)}
+function fmt(s){if(isNaN(s))return'0:00';const m=Math.floor(s/60),sec=Math.floor(s%60);return m+':'+(sec<10?'0':'')+sec}
+audio.ontimeupdate=()=>{document.getElementById('curT').textContent=fmt(audio.currentTime);document.getElementById('durT').textContent=fmt(audio.duration);if(audio.duration)document.getElementById('seekBar').value=(audio.currentTime/audio.duration)*100};
+audio.onended=nextSong;
+function seekAudio(v){if(audio.duration)audio.currentTime=(v/100)*audio.duration}
+</script>
+</body>
+</html>

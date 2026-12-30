@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reloj 2007</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{background:#fff;color:#000;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.nav{height:44px;background:linear-gradient(#b5c2d3 0%,#7a91b0 50%,#657e9f 51%,#587294 100%);border-bottom:1px solid #2d3642;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font-weight:bold;text-shadow:0 -1px 0 rgba(0,0,0,.6)}
+.btn-top{background:linear-gradient(#8ca0ba,#486488);border:1px solid #283444;color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold}
+.view{flex:1;display:none;flex-direction:column;overflow:hidden}
+.view.active{display:flex}
+.w-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #ddd}
+.analog{width:54px;height:54px;border-radius:50%;border:2px solid #444;position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.analog.day{background:#fff;color:#000}
+.analog.night{background:#181818;color:#fff;border-color:#000}
+.hand{position:absolute;bottom:50%;left:50%;transform-origin:bottom center;border-radius:2px}
+.sw-lcd{background:linear-gradient(#f2f4f8,#dfe4ec);border-bottom:1px solid #b5beca;padding:24px 16px;text-align:center}
+.sw-time{font-size:52px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.sw-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;background:#e6eaf0;border-bottom:1px solid #bcc4d0}
+.big-btn{height:46px;border-radius:10px;font-size:18px;font-weight:bold;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.5);border:1px solid rgba(0,0,0,.5)}
+.g-btn{background:linear-gradient(#5cd65c 0%,#2eb82e 50%,#248f24 51%,#29a329 100%)}
+.r-btn{background:linear-gradient(#ff6666 0%,#e62e2e 50%,#cc0000 51%,#d91a1a 100%)}
+.s-btn{background:linear-gradient(#f8f9fa,#cfd4da);color:#222;text-shadow:0 1px 0 #fff;border-color:#888}
+.laps{flex:1;overflow-y:auto;background:#fff}
+.lap-row{display:flex;justify-content:space-between;padding:11px 16px;border-bottom:1px solid #e0e0e0;font-size:15px}
+.al-row{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #e0e0e0}
+.toggle{width:64px;height:28px;border-radius:14px;background:#ccc;border:1px solid #999;position:relative;transition:background .2s}
+.toggle.on{background:linear-gradient(#1976d2,#42a5f5);border-color:#0d47a1}
+.knob{width:26px;height:26px;border-radius:50%;background:linear-gradient(#fff,#dcdcdc);box-shadow:0 1px 3px rgba(0,0,0,.5);position:absolute;top:0;left:0;transition:left .2s}
+.toggle.on .knob{left:36px}
+.tabs{height:48px;background:linear-gradient(#2c2c2c 0%,#141414 50%,#000 51%);border-top:1px solid #444;display:grid;grid-template-columns:repeat(4,1fr);color:#999;font-size:10px;text-align:center}
+.tab{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.tab.active{background:rgba(255,255,255,.14);color:#fff;border-radius:6px;margin:3px}
+</style>
+</head>
+<body>
+<div class="nav">
+  <button class="btn-top" onclick="location.href='1.0.html'">Inicio</button>
+  <span id="navTitle">Reloj mundial</span>
+  <button class="btn-top" onclick="ringMarimba()">🔔 Probar</button>
+</div>
+
+<div class="view active" id="vWorld"><div id="worldList" style="flex:1;overflow-y:auto"></div></div>
+
+<div class="view" id="vAlarm">
+  <div id="alarmList" style="flex:1;overflow-y:auto"></div>
+</div>
+
+<div class="view" id="vStop">
+  <div class="sw-lcd"><div class="sw-time" id="swDisp">00:00.0</div></div>
+  <div class="sw-btns">
+    <button class="big-btn g-btn" id="swStartBtn" onclick="toggleSW()">Iniciar</button>
+    <button class="big-btn s-btn" id="swLapBtn" onclick="lapSW()">Vuelta</button>
+  </div>
+  <div class="laps" id="lapsBox"></div>
+</div>
+
+<div class="view" id="vTimer">
+  <div class="sw-lcd"><div class="sw-time" id="tmDisp">01:00</div></div>
+  <div style="display:flex;justify-content:center;gap:10px;padding:12px;background:#f2f4f8">
+    <button class="btn-top" onclick="setTm(60)">1 min</button>
+    <button class="btn-top" onclick="setTm(180)">3 min</button>
+    <button class="btn-top" onclick="setTm(300)">5 min</button>
+  </div>
+  <div class="sw-btns">
+    <button class="big-btn g-btn" id="tmStartBtn" onclick="toggleTm()">Iniciar</button>
+    <button class="big-btn s-btn" onclick="resetTm()">Cancelar</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="setTab(this,'Reloj mundial','vWorld')"><span style="font-size:18px">🌐</span><span>Mundial</span></div>
+  <div class="tab" onclick="setTab(this,'Alarma','vAlarm')"><span style="font-size:18px">⏰</span><span>Alarma</span></div>
+  <div class="tab" onclick="setTab(this,'Cronómetro','vStop')"><span style="font-size:18px">⏱️</span><span>Cronómetro</span></div>
+  <div class="tab" onclick="setTab(this,'Temporizador','vTimer')"><span style="font-size:18px">⏳</span><span>Temporizador</span></div>
+</div>
+
+<script>
+const cities=[
+  {n:'Guadalajara',tz:'America/Mexico_City'},
+  {n:'Cupertino (Apple)',tz:'America/Los_Angeles'},
+  {n:'Nueva York',tz:'America/New_York'},
+  {n:'Tokio',tz:'Asia/Tokyo'}
+];
+
+function renderWorld(){
+  const now=new Date();
+  document.getElementById('worldList').innerHTML=cities.map(c=>{
+    const str=now.toLocaleTimeString('en-US',{timeZone:c.tz,hour12:false});
+    const [h,m,s]=str.split(':').map(Number);
+    const isNight=h<6||h>=19;
+    const hDeg=(h%12)*30+m*.5,mDeg=m*6,col=isNight?'#fff':'#000';
+    return `<div class="w-item"><div><b style="font-size:18px">${c.n}</b><br><small style="color:#666">${isNight?'Noche':'Hoy'}</small></div><div style="display:flex;align-items:center;gap:12px"><span style="font-size:22px;font-weight:300">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}</span><div class="analog ${isNight?'night':'day'}"><div class="hand" style="width:3px;height:15px;background:${col};transform:translateX(-50%) rotate(${hDeg}deg)"></div><div class="hand" style="width:2px;height:21px;background:${col};transform:translateX(-50%) rotate(${mDeg}deg)"></div></div></div></div>`;
+  }).join('');
+}
+setInterval(renderWorld,1000);renderWorld();
+
+const alarms=[{t:'07:00 AM',l:'Despertar',on:true},{t:'08:30 AM',l:'Escuela / Trabajo',on:false},{t:'09:41 AM',l:'Lanzamiento iPhone',on:true}];
+function renderAlarms(){
+  document.getElementById('alarmList').innerHTML=alarms.map((a,i)=>`<div class="al-row"><div><div style="font-size:28px;font-weight:300">${a.t}</div><div style="font-size:13px;color:#666">${a.l}</div></div><div class="toggle ${a.on?'on':''}" onclick="alarms[${i}].on=!alarms[${i}].on;renderAlarms();if(alarms[${i}].on)ringMarimba()"><div class="knob"></div></div></div>`).join('');
+}
+renderAlarms();
+
+let swInt=null,swMs=0,laps=[];
+function fmtSW(ms){const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000),d=Math.floor((ms%1000)/100);return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${d}`}
+function toggleSW(){
+  const btn=document.getElementById('swStartBtn'),lBtn=document.getElementById('swLapBtn');
+  if(swInt){clearInterval(swInt);swInt=null;btn.textContent='Iniciar';btn.className='big-btn g-btn';lBtn.textContent='Reiniciar'}
+  else{const st=Date.now()-swMs;swInt=setInterval(()=>{swMs=Date.now()-st;document.getElementById('swDisp').textContent=fmtSW(swMs)},80);btn.textContent='Detener';btn.className='big-btn r-btn';lBtn.textContent='Vuelta'}
+}
+function lapSW(){
+  if(swInt){laps.unshift(fmtSW(swMs));document.getElementById('lapsBox').innerHTML=laps.map((l,i)=>`<div class="lap-row"><span>Vuelta ${laps.length-i}</span><b>${l}</b></div>`).join('')}
+  else{swMs=0;laps=[];document.getElementById('swDisp').textContent='00:00.0';document.getElementById('lapsBox').innerHTML='';document.getElementById('swLapBtn').textContent='Vuelta'}
+}
+
+let tmSec=60,tmInt=null;
+function updTm(){const m=Math.floor(tmSec/60),s=tmSec%60;document.getElementById('tmDisp').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
+function setTm(s){if(!tmInt){tmSec=s;updTm()}}
+function toggleTm(){
+  const btn=document.getElementById('tmStartBtn');
+  if(tmInt){clearInterval(tmInt);tmInt=null;btn.textContent='Iniciar';btn.className='big-btn g-btn'}
+  else{btn.textContent='Pausar';btn.className='big-btn r-btn';tmInt=setInterval(()=>{if(tmSec>0){tmSec--;updTm()}else{clearInterval(tmInt);tmInt=null;btn.textContent='Iniciar';btn.className='big-btn g-btn';ringMarimba()}},1000)}
+}
+function resetTm(){clearInterval(tmInt);tmInt=null;tmSec=60;updTm();document.getElementById('tmStartBtn').textContent='Iniciar';document.getElementById('tmStartBtn').className='big-btn g-btn'}
+
+function ringMarimba(){
+  try{
+    const c=new(window.AudioContext||window.webkitAudioContext)(),notes=[523.25,659.25,783.99,1046.5,783.99,1046.5];
+    notes.forEach((n,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.15;o.type='sine';o.frequency.setValueAtTime(n,t);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.24)});
+  }catch(e){}
+}
+
+function setTab(el,title,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  el.classList.add('active');document.getElementById(id).classList.add('active');
+  document.getElementById('navTitle').textContent=title;
+}
+</script>
+</body>
+</html>

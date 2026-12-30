@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Settings</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background-color: #c5ccd4;
+    background-image: repeating-linear-gradient(90deg, #c5ccd4, #c5ccd4 5px, #cbd2d8 5px, #cbd2d8 7px);
+    color: #000;
+    user-select: none;
+    padding-bottom: 25px;
+  }
+
+  /* Barra de estado superior */
+  .status-bar {
+    height: 20px;
+    background: linear-gradient(to bottom, #f5f5f5, #cccccc);
+    border-bottom: 1px solid #888;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 6px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #000;
+  }
+
+  .badge-3g {
+    background: #333;
+    color: #fff;
+    font-size: 9px;
+    padding: 1px 3px;
+    border-radius: 2px;
+    line-height: 1;
+  }
+
+  /* Barra de navegación azul clásica */
+  .nav-bar {
+    height: 44px;
+    background: linear-gradient(to bottom, #b0bccd 0%, #889bb3 50%, #8195af 51%, #6d84a2 100%);
+    border-bottom: 1px solid #2d3642;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 0 -1px 0 rgba(0,0,0,0.5);
+  }
+
+  /* Grupos redondeados */
+  .group {
+    margin: 14px 10px;
+    background: #fff;
+    border: 1px solid #ababab;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.6);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-bottom: 1px solid #d9d9d9;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    min-height: 44px;
+  }
+
+  .row.clickable:active {
+    background: linear-gradient(to bottom, #058cf5, #015fe6);
+    color: white;
+  }
+
+  .row.clickable:active .value-text,
+  .row.clickable:active .chevron {
+    color: white;
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .row-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .icon-box {
+    width: 29px;
+    height: 29px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), 0 1px 2px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+  }
+
+  .row-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .value-text {
+    color: #385487;
+    font-weight: normal;
+    font-size: 16px;
+  }
+
+  .chevron {
+    color: #7f7f7f;
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  /* Switch clásico ON/OFF */
+  .classic-switch {
+    width: 76px;
+    height: 27px;
+    border-radius: 4px;
+    border: 1px solid #777;
+    background: linear-gradient(to bottom, #d6d6d6, #ffffff);
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+  }
+
+  .classic-switch.on {
+    background: linear-gradient(to bottom, #2866c4, #5592e8);
+    border-color: #1c478a;
+  }
+
+  .switch-label {
+    width: 50%;
+    text-align: center;
+    z-index: 1;
+  }
+
+  .on .label-on { color: white; text-shadow: 0 -1px 0 rgba(0,0,0,0.4); }
+  .on .label-off { display: none; }
+  .classic-switch:not(.on) .label-on { display: none; }
+  .classic-switch:not(.on) .label-off { color: #666; margin-left: 50%; }
+
+  .switch-thumb {
+    width: 35px;
+    height: 25px;
+    background: linear-gradient(to bottom, #fdfdfd, #d8d8d8);
+    border: 1px solid #888;
+    border-radius: 3px;
+    position: absolute;
+    left: 0;
+    transition: left 0.15s ease;
+  }
+
+  .classic-switch.on .switch-thumb {
+    left: 39px;
+  }
+
+  /* Colores de iconos estilo iPhone OS 1 */
+  .ic-plane { background: linear-gradient(to bottom, #ffb347, #e67e00); }
+  .ic-wifi { background: linear-gradient(to bottom, #6aa6f8, #2b6cd4); }
+  .ic-carrier { background: linear-gradient(to bottom, #5cd65c, #248f24); }
+  .ic-sound { background: linear-gradient(to bottom, #ff6b6b, #cc2929); }
+  .ic-bright { background: linear-gradient(to bottom, #6aa6f8, #2b6cd4); }
+  .ic-wall { background: linear-gradient(to bottom, #7cd956, #3fa624); }
+  .ic-gen { background: linear-gradient(to bottom, #b8bec4, #7c8288); }
+  .ic-mail { background: linear-gradient(to bottom, #6eb8f5, #2b79c2); }
+  .ic-phone { background: linear-gradient(to bottom, #5cd65c, #248f24); }
+  .ic-safari { background: linear-gradient(to bottom, #54b2f0, #1f74b8); }
+  .ic-ipod { background: linear-gradient(to bottom, #ff9d3b, #e36209); }
+  .ic-photo { background: linear-gradient(to bottom, #72c2f1, #388ec7); }
+</style>
+</head>
+<body>
+
+  <!-- Barra de estado -->
+  <div class="status-bar">
+    <div id="signal-area" style="display: flex; align-items: center; gap: 4px;">
+      <span>📶 Telcel</span>
+      <span class="badge-3g">3G</span>
+    </div>
+    <span>6:03 AM</span>
+    <span>🔋</span>
+  </div>
+
+  <div class="nav-bar">Settings</div>
+
+  <!-- Grupo 1: Red y Conectividad -->
+  <div class="group">
+    <div class="row">
+      <div class="row-left">
+        <div class="icon-box ic-plane">✈️</div>
+        <span>Airplane Mode</span>
+      </div>
+      <div class="classic-switch" onclick="toggleAirplane(this)">
+        <span class="switch-label label-on">ON</span>
+        <span class="switch-label label-off">OFF</span>
+        <div class="switch-thumb"></div>
+      </div>
+    </div>
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-wifi">📶</div>
+        <span>Wi-Fi</span>
+      </div>
+      <div class="row-right">
+        <span class="value-text" id="wifi-status">Not Connected</span>
+        <span class="chevron">&gt;</span>
+      </div>
+    </div>
+    <div class="row clickable" id="carrier-row">
+      <div class="row-left">
+        <div class="icon-box ic-carrier">📡</div>
+        <span>Carrier</span>
+      </div>
+      <div class="row-right">
+        <span class="value-text">Telcel</span>
+        <span class="chevron">&gt;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grupo 2: Sonido, Brillo y Fondo -->
+  <div class="group">
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-sound">🔊</div>
+        <span>Sounds</span>
+      </div>
+      <div class="row-right"><span class="chevron">&gt;</span></div>
+    </div>
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-bright">☀️</div>
+        <span>Brightness</span>
+      </div>
+      <div class="row-right"><span class="chevron">&gt;</span></div>
+    </div>
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-wall">🖼️</div>
+        <span>Wallpaper</span>
+      </div>
+      <div class="row-right"><span class="chevron">&gt;</span></div>
+    </div>
+  </div>
+
+  <!-- Grupo 3: General -->
+  <div class="group">
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-gen">⚙️</div>
+        <span>General</span>
+      </div>
+      <div class="row-right"><span class="chevron">&gt;</span></div>
+    </div>
+  </div>
+
+  <!-- Grupo 4: Aplicaciones de iPhone OS 1 -->
+  <div class="group">
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-mail">✉️</div>
+        <span>Mail</span>
+      </div>
+      <div class="row-right"><span class="chevron">&gt;</span></div>
+    </div>
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-phone">📞</div>
+        <span>Phone</span>
+      </div>
+      <div class="row-right"><span class="chevron">&gt;</span></div>
+    </div>
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-safari">🧭</div>
+        <span>Safari</span>
+      </div>
+      <div class="row-right"><span class="chevron">&gt;</span></div>
+    </div>
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-ipod">🎵</div>
+        <span>iPod</span>
+      </div>
+      <div class="row-right"><span class="chevron">&gt;</span></div>
+    </div>
+    <div class="row clickable">
+      <div class="row-left">
+        <div class="icon-box ic-photo">🌻</div>
+        <span>Photos</span>
+      </div>
+      <div class="row-right"><span class="chevron">&gt;</span></div>
+    </div>
+  </div>
+
+<script>
+  function toggleAirplane(el) {
+    el.classList.toggle('on');
+    const isOn = el.classList.contains('on');
+    const signalArea = document.getElementById('signal-area');
+    const carrierRow = document.getElementById('carrier-row');
+    
+    if (isOn) {
+      signalArea.innerHTML = '<span>✈️</span>';
+      carrierRow.style.display = 'none';
+    } else {
+      signalArea.innerHTML = '<span>📶 Telcel</span> <span class="badge-3g">3G</span>';
+      carrierRow.style.display = 'flex';
+    }
+  }
+</script>
+
+</body>
+</html>
