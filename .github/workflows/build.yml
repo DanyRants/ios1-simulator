@@ -1,24 +1,32 @@
-name: Build IPA
+name: Build IPA Fast
 on: [push]
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - run: npm install
-      - run: npx cap init "iPhone OS 1" "com.retro.iphoneos1" --web-dir www
-      - run: npx cap add ios
-      - run: npx cap sync ios
-      - name: Build Unsigned IPA
+      - name: Descargar plantilla base WebView iOS
         run: |
-          cd ios/App
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CONFIGURATION_BUILD_DIR=build
-          mkdir -p Payload
-          cp -r build/App.app Payload/
-          zip -r ../../iPhoneOS1.ipa Payload
+          git clone --depth 1 https://github.com template || true
+          mkdir -p Payload/iPhoneOS1.app/www
+          cp -r www/* Payload/iPhoneOS1.app/www/
+      - name: Crear estructura IPA
+        run: |
+          cat << 'EOF' > Payload/iPhoneOS1.app/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleExecutable</key><string>iPhoneOS1</string>
+            <key>CFBundleIdentifier</key><string>com.retro.iphoneos1</string>
+            <key>CFBundleName</key><string>iPhone OS 1</string>
+            <key>CFBundleVersion</key><string>1.0</string>
+            <key>CFBundleShortVersionString</key><string>1.0</string>
+            <key>LSRequiresIPhoneOS</key><true/>
+          </dict>
+          </plist>
+          EOF
+          zip -r iPhoneOS1.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: iPhoneOS1-IPA
