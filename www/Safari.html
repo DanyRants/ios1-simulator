@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Safari 2007</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{background:#fff;color:#000;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.top-chrome{background:linear-gradient(#b5c2d3 0%,#8298b5 50%,#6d84a2 51%,#5c7596 100%);border-bottom:1px solid #2d3642;padding:6px 8px 8px;display:flex;flex-direction:column;gap:5px}
+.page-title{text-align:center;color:#fff;font-size:12px;font-weight:bold;text-shadow:0 -1px 0 rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-row{display:flex;gap:6px;align-items:center}
+.url-wrap{flex:1;position:relative;height:30px;background:#fff;border:1px solid #3c4a5e;border-radius:6px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.35);display:flex;align-items:center}
+.progress-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(#6ab5ff,#1e88e5);opacity:.35;transition:width .3s ease;pointer-events:none}
+.url-input{position:relative;z-index:1;width:100%;height:100%;border:none;background:transparent;padding:0 8px;font-size:13px;outline:none;color:#000;user-select:text;-webkit-user-select:text}
+.search-input{width:105px;height:30px;background:#fff;border:1px solid #3c4a5e;border-radius:15px;padding:0 10px;font-size:12px;outline:none;box-shadow:inset 0 1px 3px rgba(0,0,0,.35);user-select:text;-webkit-user-select:text}
+.web-area{flex:1;position:relative;background:#f2f4f8;overflow:hidden;display:flex;flex-direction:column}
+iframe{width:100%;height:100%;border:none;background:#fff}
+.bookmarks{position:absolute;inset:0;background:#fff;z-index:5;display:none;flex-direction:column}
+.bookmarks.open{display:flex}
+.bm-head{height:40px;background:linear-gradient(#b5c2d3,#6d84a2);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-weight:bold;border-bottom:1px solid #2d3642}
+.bm-item{padding:13px 16px;border-bottom:1px solid #e0e0e0;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:bold}
+.bm-item:active{background:linear-gradient(#058cf5,#015fe6);color:#fff}
+.bottom-bar{height:44px;background:linear-gradient(#b5c2d3 0%,#7a91b0 50%,#657e9f 51%,#587294 100%);border-top:1px solid #2d3642;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;color:#fff;font-size:19px;text-shadow:0 -1px 0 rgba(0,0,0,.5)}
+.tool-btn:active{opacity:.5}
+.home-pill{background:linear-gradient(#8ca0ba,#486488);border:1px solid #283444;border-radius:6px;font-size:12px;font-weight:bold;padding:4px 8px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="top-chrome">
+  <div class="page-title" id="pageTitle">Wikipedia — La enciclopedia libre</div>
+  <div class="bar-row">
+    <div class="url-wrap">
+      <div class="progress-fill" id="progBar"></div>
+      <input class="url-input" id="urlInput" type="url" value="https://wikipedia.org" onkeypress="if(event.key==='Enter')goUrl(this.value)">
+    </div>
+    <input class="search-input" id="searchInput" placeholder="Google" onkeypress="if(event.key==='Enter')doSearch(this.value)">
+  </div>
+</div>
+
+<div class="web-area">
+  <iframe id="webFrame" src="https://wikipedia.org" onload="finishLoad()"></iframe>
+  <div class="bookmarks" id="bmDrawer">
+    <div class="bm-head">
+      <span>Marcadores</span>
+      <button class="home-pill" onclick="toggleBookmarks()">Listo</button>
+    </div>
+    <div id="bmList"></div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <div class="tool-btn" onclick="goBack()">◀</div>
+  <div class="tool-btn" onclick="goForward()">▶</div>
+  <div class="tool-btn" onclick="openExternal()">↗</div>
+  <div class="tool-btn" onclick="toggleBookmarks()">📖</div>
+  <div class="home-pill" onclick="location.href='1.0.html'">Inicio</div>
+</div>
+
+<script>
+const frame=document.getElementById('webFrame'),urlIn=document.getElementById('urlInput'),prog=document.getElementById('progBar'),titleEl=document.getElementById('pageTitle');
+let hist=['https://wikipedia.org'],hIdx=0;
+
+const sites=[
+  {n:'Wikipedia (Móvil)',u:'https://wikipedia.org'},
+  {n:'Internet Archive (2007)',u:'https://archive.org'},
+  {n:'Example Domain',u:'https://example.com'},
+  {n:'Wikihow',u:'https://wikihow.com'},
+  {n:'Bing Search',u:'https://bing.com'}
+];
+
+document.getElementById('bmList').innerHTML=sites.map(s=>`<div class="bm-item" onclick="selectBookmark('${s.n}','${s.u}')"><span>🌐 ${s.n}</span><span>›</span></div>`).join('');
+
+function startLoad(){
+  prog.style.transition='width 1.2s ease';
+  prog.style.width='78%';
+}
+function finishLoad(){
+  prog.style.transition='width .25s ease';
+  prog.style.width='100%';
+  setTimeout(()=>{prog.style.transition='none';prog.style.width='0%'},350);
+}
+
+function goUrl(raw){
+  let u=raw.trim();
+  if(!u)return;
+  if(!/^https?:\/\//i.test(u)){
+    if(u.includes('.')&&!u.includes(' '))u='https://'+u;
+    else{doSearch(u);return}
+  }
+  urlIn.value=u;titleEl.textContent=u.replace(/^https?:\/\//,'');
+  startLoad();frame.src=u;
+  hist=hist.slice(0,hIdx+1);hist.push(u);hIdx=hist.length-1;
+  document.getElementById('bmDrawer').classList.remove('open');
+}
+
+function doSearch(q){
+  if(!q.trim())return;
+  const searchUrl='https://bing.com(q.trim());
+  goUrl(searchUrl);
+}
+
+function selectBookmark(name,url){
+  titleEl.textContent=name;goUrl(url);
+}
+
+function toggleBookmarks(){
+  document.getElementById('bmDrawer').classList.toggle('open');
+}
+
+function goBack(){
+  if(hIdx>0){hIdx--;const u=hist[hIdx];urlIn.value=u;titleEl.textContent=u.replace(/^https?:\/\//,'');startLoad();frame.src=u}
+}
+function goForward(){
+  if(hIdx<hist.length-1){hIdx++;const u=hist[hIdx];urlIn.value=u;titleEl.textContent=u.replace(/^https?:\/\//,'');startLoad();frame.src=u}
+}
+function openExternal(){
+  window.open(urlIn.value,'_blank');
+}
+</script>
+</body>
+</html>

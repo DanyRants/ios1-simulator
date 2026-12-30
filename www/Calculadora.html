@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Calculadora 2007</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{background:#1c1c1c;color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.top-bar{height:34px;background:#000;display:flex;justify-content:space-between;align-items:center;padding:0 10px;border-bottom:1px solid #333}
+.home-btn{background:linear-gradient(#555,#222);border:1px solid #666;color:#fff;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:bold}
+.lcd-wrap{padding:12px 12px 8px;background:linear-gradient(#2a2a2a,#1a1a1a)}
+.lcd{height:76px;background:linear-gradient(#e4ecd8 0%,#cdd8be 50%,#c0ccb0 51%,#d5dfc7 100%);border:2px solid #000;border-radius:8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.2);padding:6px 12px;display:flex;flex-direction:column;justify-content:space-between;color:#111}
+.lcd-top{display:flex;justify-content:space-between;font-size:12px;font-weight:bold;color:#4a5440;height:16px}
+.lcd-val{font-size:42px;font-weight:400;text-align:right;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pad{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 16px;background:#1a1a1a}
+.btn{border-radius:10px;border:1px solid #000;box-shadow:0 2px 3px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.7)}
+.btn:active{filter:brightness(.75);transform:scale(.97)}
+.mem{background:linear-gradient(#6e6e6e 0%,#4a4a4a 50%,#383838 51%,#4d4d4d 100%);font-size:19px}
+.num{background:linear-gradient(#4d4d4d 0%,#2b2b2b 50%,#1c1c1c 51%,#2e2e2e 100%)}
+.op{background:linear-gradient(#8a8a8a 0%,#636363 50%,#4f4f4f 51%,#686868 100%)}
+.op.active{border:2px solid #fff}
+.eq{grid-row:span 2;background:linear-gradient(#ffb74d 0%,#f57c00 50%,#e65100 51%,#fb8c00 100%);font-size:32px}
+.zero{grid-column:span 2}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <button class="home-btn" onclick="location.href='1.0.html'">Inicio</button>
+  <span style="font-size:11px;color:#888;font-weight:bold">CALCULATOR • 2007</span>
+  <span style="width:45px"></span>
+</div>
+
+<div class="lcd-wrap">
+  <div class="lcd">
+    <div class="lcd-top"><span id="memInd"></span><span id="opInd"></span></div>
+    <div class="lcd-val" id="disp">0</div>
+  </div>
+</div>
+
+<div class="pad">
+  <div class="btn mem" onclick="mem('mc')">mc</div>
+  <div class="btn mem" onclick="mem('m+')">m+</div>
+  <div class="btn mem" onclick="mem('m-')">m-</div>
+  <div class="btn mem" onclick="mem('mr')">mr</div>
+
+  <div class="btn op" id="acBtn" onclick="clearAll()">AC</div>
+  <div class="btn op" onclick="toggleSign()">±</div>
+  <div class="btn op" onclick="setOp('/')">÷</div>
+  <div class="btn op" onclick="setOp('*')">×</div>
+
+  <div class="btn num" onclick="digit('7')">7</div>
+  <div class="btn num" onclick="digit('8')">8</div>
+  <div class="btn num" onclick="digit('9')">9</div>
+  <div class="btn op" onclick="setOp('-')">−</div>
+
+  <div class="btn num" onclick="digit('4')">4</div>
+  <div class="btn num" onclick="digit('5')">5</div>
+  <div class="btn num" onclick="digit('6')">6</div>
+  <div class="btn op" onclick="setOp('+')">+</div>
+
+  <div class="btn num" onclick="digit('1')">1</div>
+  <div class="btn num" onclick="digit('2')">2</div>
+  <div class="btn num" onclick="digit('3')">3</div>
+  <div class="btn eq" onclick="calc()">=</div>
+
+  <div class="btn num zero" onclick="digit('0')">0</div>
+  <div class="btn num" onclick="dot()">.</div>
+</div>
+
+<script>
+let cur='0',prev=null,op=null,reset=false,memory=0;
+const disp=document.getElementById('disp'),acBtn=document.getElementById('acBtn');
+
+function clickSound(){
+  try{
+    const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();
+    o.type='sine';o.frequency.setValueAtTime(1100,c.currentTime);
+    g.gain.setValueAtTime(.08,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.025);
+    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.025);
+  }catch(e){}
+}
+
+function update(){
+  disp.textContent=cur.length>11?Number(cur).toPrecision(7):cur;
+  document.getElementById('memInd').textContent=memory!==0?'M':'';
+  document.getElementById('opInd').textContent=op?({'/':'÷','*':'×','-':'−','+':'+'}[op]):'';
+  acBtn.textContent=(cur!=='0')?'C':'AC';
+}
+
+function digit(d){
+  clickSound();
+  if(reset){cur=d;reset=false}
+  else cur=(cur==='0')?d:cur+d;
+  update();
+}
+
+function dot(){
+  clickSound();
+  if(reset){cur='0.';reset=false}
+  else if(!cur.includes('.'))cur+='.';
+  update();
+}
+
+function clearAll(){
+  clickSound();
+  if(cur!=='0'){cur='0'}
+  else{prev=null;op=null}
+  update();
+}
+
+function toggleSign(){
+  clickSound();
+  if(cur!=='0')cur=cur.startsWith('-')?cur.slice(1):'-'+cur;
+  update();
+}
+
+function setOp(nextOp){
+  clickSound();
+  if(op&&!reset)calc(true);
+  prev=parseFloat(cur);op=nextOp;reset=true;update();
+}
+
+function calc(silent){
+  if(!silent)clickSound();
+  if(op===null||prev===null)return;
+  const b=parseFloat(cur);
+  let res=0;
+  if(op==='+')res=prev+b;
+  if(op==='-')res=prev-b;
+  if(op==='*')res=prev*b;
+  if(op==='/')res=b===0?'Error':prev/b;
+  cur=String(Math.round(res*1e9)/1e9);
+  op=null;prev=null;reset=true;update();
+}
+
+function mem(type){
+  clickSound();
+  const v=parseFloat(cur)||0;
+  if(type==='mc')memory=0;
+  if(type==='m+')memory+=v;
+  if(type==='m-')memory-=v;
+  if(type==='mr'){cur=String(memory);reset=true}
+  update();
+}
+</script>
+</body>
+</html>

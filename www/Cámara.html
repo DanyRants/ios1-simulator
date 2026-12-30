@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cámara 2007</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{background:#000;color:#fff;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.top-bar{height:38px;background:rgba(0,0,0,.75);display:flex;justify-content:space-between;align-items:center;padding:0 12px;position:relative;z-index:10;border-bottom:1px solid #222}
+.pill-btn{background:linear-gradient(#555,#222);border:1px solid #666;color:#fff;padding:4px 12px;border-radius:14px;font-size:12px;font-weight:bold}
+.viewfinder{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+video{width:100%;height:100%;object-fit:cover}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s}
+.shutter-iris{position:absolute;inset:0;background:radial-gradient(circle,#222 10%,#111 60%,#000 100%);display:flex;align-items:center;justify-content:center;font-size:14px;color:#888;transition:opacity .4s;pointer-events:none}
+.bottom-dock{height:76px;background:linear-gradient(#d8dce0 0%,#9aa1a8 48%,#7d858d 52%,#aeb5bc 100%);border-top:1px solid #fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:relative;z-index:10}
+.thumb-box{width:46px;height:46px;border-radius:6px;background:#222;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:18px}
+.thumb-box img{width:100%;height:100%;object-fit:cover}
+.shutter-btn{width:84px;height:46px;border-radius:23px;background:linear-gradient(#f8f9fa,#cfd4da);border:2px solid #555;box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 #fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+.shutter-btn:active{background:linear-gradient(#b0b6bc,#dfe3e8);transform:scale(.96)}
+.gallery-modal{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column}
+.gal-head{height:44px;background:linear-gradient(#444,#111);display:flex;justify-content:space-between;align-items:center;padding:0 12px;border-bottom:1px solid #333}
+.gal-body{flex:1;display:flex;align-items:center;justify-content:center;padding:10px}
+.gal-body img{max-width:100%;max-height:100%;border:2px solid #fff}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="pill-btn" onclick="location.href='1.0.html'">Inicio</button>
+  <span style="font-size:12px;color:#ccc;font-weight:bold">2.0 MP • 2007</span>
+  <button class="pill-btn" onclick="flipCamera()">🔄 Voltear</button>
+</div>
+
+<div class="viewfinder">
+  <video id="video" autoplay playsinline></video>
+  <div class="flash" id="flash"></div>
+  <div class="shutter-iris" id="iris">Abriendo lente...</div>
+</div>
+
+<div class="bottom-dock">
+  <div class="thumb-box" id="thumbBox" onclick="openPreview()">🖼️</div>
+  <button class="shutter-btn" onclick="takePhoto()">📷</button>
+  <div style="width:46px"></div>
+</div>
+
+<div class="gallery-modal" id="galModal">
+  <div class="gal-head">
+    <button class="pill-btn" onclick="document.getElementById('galModal').style.display='none'">Cerrar</button>
+    <span>Carrete</span>
+    <a id="dlLink" download="iPhone2007.jpg" class="pill-btn" style="text-decoration:none">Guardar</a>
+  </div>
+  <div class="gal-body"><img id="previewImg"></div>
+</div>
+
+<canvas id="canvas" style="display:none"></canvas>
+<script>
+const video=document.getElementById('video'),iris=document.getElementById('iris');
+let facing='environment',stream=null,lastPhoto='';
+
+async function startCam(){
+  iris.style.opacity='1';
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+    video.srcObject=stream;
+    video.onloadedmetadata=()=>{setTimeout(()=>iris.style.opacity='0',300)};
+  }catch(e){
+    iris.textContent='Permite el acceso a la cámara (o ábrelo en Safari)';
+  }
+}
+function flipCamera(){facing=facing==='environment'?'user':'environment';startCam()}
+
+function playShutter(){
+  try{
+    const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();
+    o.type='square';o.frequency.setValueAtTime(600,c.currentTime);o.frequency.exponentialRampToValueAtTime(120,c.currentTime+.07);
+    g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.08);
+    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.08);
+  }catch(e){}
+}
+
+function takePhoto(){
+  const f=document.getElementById('flash');f.style.opacity='1';setTimeout(()=>f.style.opacity='0',140);
+  playShutter();
+  const cv=document.getElementById('canvas');
+  cv.width=video.videoWidth||640;cv.height=video.videoHeight||480;
+  cv.getContext('2d').drawImage(video,0,0,cv.width,cv.height);
+  lastPhoto=cv.toDataURL('image/jpeg',0.9);
+  document.getElementById('thumbBox').innerHTML=`<img src="${lastPhoto}">`;
+  document.getElementById('previewImg').src=lastPhoto;
+  document.getElementById('dlLink').href=lastPhoto;
+}
+
+function openPreview(){if(lastPhoto)document.getElementById('galModal').style.display='flex'}
+startCam();
+</script>
+</body>
+</html>
+

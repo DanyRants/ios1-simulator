@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>iPhone OS 1.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{background:#000;color:#fff;height:100vh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.status-bar{height:22px;background:linear-gradient(#2c2c2c,#000);display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:12px;font-weight:bold;border-bottom:1px solid #1a1a1a;position:relative;z-index:30}
+.lockscreen{position:fixed;inset:22px 0 0 0;z-index:25;background:radial-gradient(circle at 50% 45%,#1d4e89 0%,#091d36 60%,#000 100%);display:flex;flex-direction:column;justify-content:space-between;transition:opacity .35s,transform .35s}
+.lockscreen.unlocked{opacity:0;transform:scale(1.06);pointer-events:none}
+.lock-top{background:rgba(0,0,0,.55);border-bottom:1px solid rgba(255,255,255,.18);padding:14px 10px 18px;text-align:center}
+.lock-time{font-size:64px;font-weight:200;letter-spacing:-1px;line-height:1;text-shadow:0 2px 4px rgba(0,0,0,.8)}
+.lock-date{font-size:15px;color:#e2e8f0;margin-top:6px;text-shadow:0 1px 2px #000}
+.lock-bottom{background:linear-gradient(rgba(40,40,40,.88),rgba(10,10,10,.96));border-top:1px solid rgba(255,255,255,.22);padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+.slider-track{position:relative;height:52px;border-radius:12px;background:linear-gradient(#0b0b0b,#1f1f1f);border:1px solid #3c3c3c;box-shadow:inset 0 2px 6px rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.slider-text{font-size:18px;padding-left:44px;background:linear-gradient(90deg,#555 0%,#555 35%,#fff 50%,#555 65%,#555 100%);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 2.4s infinite linear;pointer-events:none}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.slider-thumb{position:absolute;left:4px;top:4px;width:64px;height:42px;border-radius:9px;background:linear-gradient(#fff 0%,#dcdcdc 48%,#b8b8b8 52%,#e6e6e6 100%);box-shadow:0 1px 4px rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;color:#555;font-size:22px;font-weight:bold;touch-action:none}
+.springboard{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;gap:18px 8px;padding:18px 12px;justify-items:center}
+.app{display:flex;flex-direction:column;align-items:center;width:68px}
+.app:active .icon-box{filter:brightness(.65);transform:scale(.95)}
+.icon-box{width:60px;height:60px;border-radius:11px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.85);transition:transform .08s}
+.icon-box img{width:100%;height:100%;object-fit:cover;display:block}
+.label{font-size:11px;font-weight:bold;margin-top:5px;text-shadow:0 1px 2px #000;text-align:center;white-space:nowrap}
+.dock-wrapper{position:relative;padding-bottom:env(safe-area-inset-bottom,8px)}
+.dock-shelf{position:absolute;bottom:0;left:0;right:0;height:64px;background:linear-gradient(#9aa3ad 0%,#5c646d 45%,#373c42 100%);border-top:1px solid #cfd6de;z-index:0}
+.dock{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 12px;justify-items:center}
+.app-window{position:fixed;inset:22px 0 0 0;background:#fff;color:#000;display:none;flex-direction:column;z-index:15}
+.app-header{height:44px;background:linear-gradient(#b0bccd,#6d84a2);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-weight:bold;text-shadow:0 -1px 0 rgba(0,0,0,.5);border-bottom:1px solid #2d3642}
+.home-btn{background:linear-gradient(#8ea1b9,#4a6588);border:1px solid #2d3642;color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold}
+.app-body{flex:1;padding:16px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div class="status-bar"><span onclick="lockPhone()">••••• Telcel 3G 🔒</span><span id="clock-top">9:41 AM</span><span>100% 🔋</span></div>
+<div class="lockscreen" id="lockscreen">
+  <div class="lock-top"><div class="lock-time" id="lock-time">9:41</div><div class="lock-date" id="lock-date">Wednesday, December 30</div></div>
+  <div class="lock-bottom"><div class="slider-track" id="sliderTrack"><div class="slider-text" id="sliderText">slide to unlock</div><div class="slider-thumb" id="sliderThumb">➔</div></div></div>
+</div>
+<div class="springboard">
+  <div class="app" onclick="openApp('SMS')"><div class="icon-box"><img src="IMG_0087.jpeg"></div><div class="label">SMS</div></div>
+  <div class="app" onclick="openApp('Calendario')"><div class="icon-box"><img src="IMG_0090-13.jpeg"></div><div class="label">Calendario</div></div>
+  <div class="app" onclick="openApp('Fotos')"><div class="icon-box"><img src="IMG_0090.jpeg"></div><div class="label">Fotos</div></div>
+  <div class="app" onclick="openApp('Cámara')"><div class="icon-box"><img src="IMG_0090-1.jpeg"></div><div class="label">Cámara</div></div>
+  <div class="app" onclick="openApp('YouTube')"><div class="icon-box"><img src="IMG_0090-2.jpeg"></div><div class="label">YouTube</div></div>
+  <div class="app" onclick="openApp('Bolsa')"><div class="icon-box"><img src="IMG_0090-3.jpeg"></div><div class="label">Bolsa</div></div>
+  <div class="app" onclick="openApp('Mapas')"><div class="icon-box"><img src="IMG_0090-4.jpeg"></div><div class="label">Mapas</div></div>
+  <div class="app" onclick="openApp('Clima')"><div class="icon-box"><img src="IMG_0090-5.jpeg"></div><div class="label">Clima</div></div>
+  <div class="app" onclick="openApp('Reloj')"><div class="icon-box"><img src="IMG_0090-6.jpeg"></div><div class="label">Reloj</div></div>
+  <div class="app" onclick="openApp('Calculadora')"><div class="icon-box"><img src="IMG_0090-7.jpeg"></div><div class="label">Calculadora</div></div>
+  <div class="app" onclick="openApp('Notas')"><div class="icon-box"><img src="IMG_0090-8.jpeg"></div><div class="label">Notas</div></div>
+  <div class="app" onclick="openApp('Ajustes')"><div class="icon-box"><img src="IMG_0090-9.jpeg"></div><div class="label">Ajustes</div></div>
+</div>
+<div class="dock-wrapper"><div class="dock-shelf"></div><div class="dock">
+  <div class="app" onclick="openApp('Teléfono')"><div class="icon-box"><img src="IMG_0122.jpeg"></div><div class="label">Teléfono</div></div>
+  <div class="app" onclick="openApp('Mail')"><div class="icon-box"><img src="IMG_0090-10.jpeg"></div><div class="label">Mail</div></div>
+  <div class="app" onclick="openApp('Safari')"><div class="icon-box"><img src="IMG_0090-11.jpeg"></div><div class="label">Safari</div></div>
+  <div class="app" onclick="openApp('iPod')"><div class="icon-box"><img src="IMG_0090-12.jpeg"></div><div class="label">iPod</div></div>
+</div></div>
+<div class="app-window" id="appWindow"><div class="app-header"><button class="home-btn" onclick="closeApp()">Inicio</button><span id="appTitle">App</span><span style="width:45px"></span></div><div class="app-body" id="appBody"></div></div>
+<script>
+const sndUnlock = new Audio('iphone_lock_sound.mp3');
+const sndMarimba = new Audio('marimba.mp3');
+sndMarimba.loop = true;
+let audioListo = false;
+
+function playUnlock(){
+  sndUnlock.currentTime = 0;
+  sndUnlock.play().catch(err => alert('Error audio: ' + err.message + ' (Revisa que iphone_lock_sound.mp3 esté en la misma carpeta)'));
+}
+function stopMarimba(){ sndMarimba.pause(); sndMarimba.currentTime = 0; }
+function toggleCall(){
+  const btn = document.getElementById('callBtn');
+  if(!sndMarimba.paused){ stopMarimba(); btn.textContent = '📞 Llamar'; btn.style.background = '#2e7d32'; }
+  else { sndMarimba.play().catch(()=>{}); btn.textContent = '📵 Colgar'; btn.style.background = '#c62828'; }
+}
+
+function updateTime(){const n=new Date();document.getElementById('clock-top').textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});document.getElementById('lock-time').textContent=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');document.getElementById('lock-date').textContent=n.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}
+setInterval(updateTime,1000);updateTime();
+
+const th=document.getElementById('sliderThumb'),tr=document.getElementById('sliderTrack'),tx=document.getElementById('sliderText'),ls=document.getElementById('lockscreen');
+let dg=false,sx=0,cx=0;
+function sD(x){
+  dg=true;sx=x;th.style.transition='none';
+  if(!audioListo){
+    sndUnlock.play().then(()=>{sndUnlock.pause();sndUnlock.currentTime=0;audioListo=true;}).catch(()=>{});
+  }
+}
+function mD(x){if(!dg)return;const m=tr.clientWidth-th.clientWidth-8;cx=Math.max(0,Math.min(x-sx,m));th.style.transform=`translateX(${cx}px)`;tx.style.opacity=Math.max(0,1-(cx/(m*.65)))}
+function eD(){if(!dg)return;dg=false;const m=tr.clientWidth-th.clientWidth-8;if(cx>=m*.75){playUnlock();ls.classList.add('unlocked');setTimeout(()=>{th.style.transform='translateX(0)';tx.style.opacity=1},400)}else{th.style.transition='transform .25s';th.style.transform='translateX(0)';tx.style.opacity=1}cx=0}
+th.addEventListener('touchstart',e=>{e.preventDefault();sD(e.touches[0].clientX)},{passive:false});
+document.addEventListener('touchmove',e=>{if(dg){e.preventDefault();mD(e.touches[0].clientX)}},{passive:false});
+document.addEventListener('touchend',eD);
+
+function lockPhone(){stopMarimba();playUnlock();ls.classList.remove('unlocked')}
+function closeApp(){stopMarimba();document.getElementById('appWindow').style.display='none';document.getElementById('appBody').innerHTML=''}
+function dial(k){const d=document.getElementById('telDisp');if(k==='DEL')d.value=d.value.slice(0,-1);else d.value+=k}
+
+function openApp(name){
+  const w=document.getElementById('appWindow'),b=document.getElementById('appBody');
+  document.getElementById('appTitle').textContent=name;w.style.display='flex';b.style.background='#fff';b.style.color='#000';b.style.padding='16px';
+  const extFiles={'SMS':'SMS.html','Cámara':'Camara.html','YouTube':'YouTube.html','Reloj':'Reloj.html','Calculadora':'Calculadora.html','Notas':'Notas.html','Ajustes':'Ajustes.html','Safari':'Safari.html','iPod':'iPod.html'};
+  if(extFiles[name]){b.style.padding='0';b.innerHTML=`<iframe src="${extFiles[name]}" style="width:100%;height:100%;border:none;display:block"></iframe>`;return}
+  const apps={
+    'Calendario':`<div style="text-align:center"><h3 style="background:#c62828;color:#fff;padding:10px;border-radius:8px">Diciembre 2026</h3><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;font-weight:bold">${['D','L','M','M','J','V','S'].map(d=>`<div>${d}</div>`).join('')}${Array.from({length:31},(_,i)=>`<div style="padding:10px 0;border:1px solid #ddd;border-radius:6px;${i+1===30?'background:#1976d2;color:#fff':''}">${i+1}</div>`).join('')}</div></div>`,
+    'Fotos':`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${['IMG_0087.jpeg','IMG_0090.jpeg','IMG_0090-1.jpeg','IMG_0090-2.jpeg','IMG_0090-5.jpeg','IMG_0090-12.jpeg'].map(s=>`<img src="${s}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid #ccc">`).join('')}</div>`,
+    'Bolsa':`<div style="background:#1b263b;color:#fff;padding:12px;border-radius:8px">${[['AAPL','Apple Inc.','122.04','+2.45%'],['GOOG','Google Inc.','521.10','+1.12%'],['YHOO','Yahoo!','27.30','-0.40%'],['AT&T','AT&T Inc.','41.15','+0.85%']].map(s=>`<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #334"><div><b>${s[0]}</b><br><small style="color:#aaa">${s[1]}</small></div><div style="text-align:right"><b>${s[2]}</b><br><span style="background:${s[3][0]==='+'?'#2e7d32':'#c62828'};padding:2px 6px;border-radius:4px;font-size:12px">${s[3]}</span></div></div>`).join('')}</div>`,
+    'Mapas':`<div style="height:100%;display:flex;flex-direction:column"><input placeholder="Buscar dirección..." value="Tlajomulco de Zúñiga, Jal." style="padding:8px;border:1px solid #888;border-radius:8px;margin-bottom:8px"><div style="flex:1;background:#e5e3df;border-radius:8px;position:relative;overflow:hidden;border:1px solid #bbb"><div style="position:absolute;inset:0;background-image:linear-gradient(#fff 2px,transparent 2px),linear-gradient(90deg,#fff 2px,transparent 2px);background-size:40px 40px"></div><div style="position:absolute;top:45%;left:45%;font-size:32px">📍</div></div></div>`,
+    'Clima':`<div style="background:linear-gradient(#1e88e5,#64b5f6);color:#fff;padding:20px;border-radius:14px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.3)"><h2>Tlajomulco</h2><div style="font-size:64px;font-weight:200;margin:10px 0">23°</div><div>Soleado • Máx 26° Mín 11°</div></div>`,
+    'Teléfono':`<input id="telDisp" readonly style="width:100%;height:54px;font-size:28px;text-align:center;background:#111;color:#fff;border:none;border-radius:8px;margin-bottom:10px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k=>`<button onclick="dial('${k}')" style="height:52px;font-size:24px;font-weight:bold;border-radius:8px;background:#2c2c2c;color:#fff;border:1px solid #000">${k}</button>`).join('')}</div><div style="display:flex;gap:8px;margin-top:10px"><button id="callBtn" onclick="toggleCall()" style="flex:1;height:48px;background:#2e7d32;color:#fff;font-size:18px;font-weight:bold;border:none;border-radius:8px">📞 Llamar</button><button onclick="dial('DEL')" style="width:70px;height:48px;background:#444;color:#fff;border:none;border-radius:8px">⌫</button></div>`,
+    'Mail':`<div>${[['Steve Jobs','Bienvenido al primer iPhone','Gracias por probar iPhone OS 1.0'],['Apple Store','Tu pedido está listo','iPhone 8GB - 2007']].map(m=>`<div onclick="alert('${m[2]}')" style="padding:12px;border-bottom:1px solid #ddd"><b>${m[0]}</b><br><span style="color:#1976d2">${m[1]}</span><br><small style="color:#666">${m[2]}</small></div>`).join('')}</div>`
+  };
+  if(name==='Teléfono')b.style.background='#1c1c1c';
+  b.innerHTML=apps[name]||`<p>App ${name}</p>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>YouTube 2007</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{background:#fff;color:#000;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.nav{height:44px;background:linear-gradient(#5c5c5c 0%,#333 50%,#1f1f1f 51%,#111 100%);border-bottom:1px solid #000;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font-weight:bold;text-shadow:0 -1px 0 rgba(0,0,0,.8)}
+.btn-top{background:linear-gradient(#666,#2a2a2a);border:1px solid #000;color:#fff;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:bold}
+.player-wrap{background:#000;width:100%;aspect-ratio:16/9;display:none;flex-direction:column;border-bottom:2px solid #222}
+.player-wrap.open{display:flex}
+iframe{width:100%;height:100%;border:none}
+.search-bar{background:linear-gradient(#e0e4e8,#bcc4ce);padding:8px;border-bottom:1px solid #8c96a4;display:flex;gap:6px}
+.search-bar input{flex:1;padding:7px 12px;border:1px solid #7a8490;border-radius:15px;font-size:13px;outline:none;background:#fff}
+.search-bar button{background:linear-gradient(#e53935,#b71c1c);color:#fff;border:1px solid #7f0000;padding:0 12px;border-radius:15px;font-size:12px;font-weight:bold}
+.v-list{flex:1;overflow-y:auto}
+.v-item{display:flex;gap:10px;padding:10px;border-bottom:1px solid #dcdcdc;align-items:center}
+.v-item:active{background:linear-gradient(#058cf5,#015fe6);color:#fff}
+.v-thumb{width:108px;height:68px;border-radius:4px;background:#111;position:relative;overflow:hidden;flex-shrink:0;border:1px solid #999}
+.v-thumb img{width:100%;height:100%;object-fit:cover}
+.v-dur{position:absolute;bottom:3px;right:3px;background:rgba(0,0,0,.8);color:#fff;font-size:10px;padding:1px 4px;border-radius:2px;font-weight:bold}
+.v-info{flex:1;min-width:0}
+.v-title{font-size:14px;font-weight:bold;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v-meta{font-size:11px;color:#666;margin-top:3px}
+.v-item:active .v-meta{color:#dcebff}
+.stars{color:#f5a623;font-size:12px;letter-spacing:1px}
+.tabs{height:48px;background:linear-gradient(#2c2c2c 0%,#141414 50%,#000 51%);border-top:1px solid #444;display:grid;grid-template-columns:repeat(4,1fr);color:#999;font-size:10px;text-align:center}
+.tab{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.tab.active{background:rgba(255,255,255,.14);color:#fff;border-radius:6px;margin:3px}
+</style>
+</head>
+<body>
+<div class="nav">
+  <button class="btn-top" onclick="location.href='1.0.html'">Inicio</button>
+  <span id="navTitle">Destacados</span>
+  <button class="btn-top" id="closeVidBtn" style="visibility:hidden" onclick="closePlayer()">✕ Cerrar</button>
+</div>
+
+<div class="player-wrap" id="playerWrap">
+  <iframe id="ytFrame" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+</div>
+
+<div class="search-bar">
+  <input id="ytInput" placeholder="Busca tema o pega link de YouTube...">
+  <button onclick="searchOrPlay()">Ver</button>
+</div>
+
+<div class="v-list" id="vList"></div>
+
+<div class="tabs">
+  <div class="tab active" onclick="setTab(this,'Destacados','feat')"><span style="font-size:18px">⭐</span><span>Destacados</span></div>
+  <div class="tab" onclick="setTab(this,'Más vistos','top')"><span style="font-size:18px">🔥</span><span>Más vistos</span></div>
+  <div class="tab" onclick="setTab(this,'Gaming','game')"><span style="font-size:18px">🎮</span><span>Gaming</span></div>
+  <div class="tab" onclick="setTab(this,'Clásicos 2007','old')"><span style="font-size:18px">📺</span><span>2007</span></div>
+</div>
+
+<script>
+const catalog={
+  feat:[
+    {id:'dQw4w9WgXcQ',t:'Rick Astley - Never Gonna Give You Up (4K)',ch:'Rick Astley',v:'1,600 M vistas',d:'3:33'},
+    {id:'9bZkp7q19f0',t:'PSY - GANGNAM STYLE (Official Video)',ch:'officialpsy',v:'5,300 M vistas',d:'4:13'},
+    {id:'kJQP7kiw5Fk',t:'Luis Fonsi - Despacito ft. Daddy Yankee',ch:'LuisFonsiVEVO',v:'8,600 M vistas',d:'4:42'},
+    {id:'JGwWNGJdvx8',t:'Ed Sheeran - Shape of You (Official)',ch:'Ed Sheeran',v:'6,400 M vistas',d:'4:24'}
+  ],
+  top:[
+    {id:'jfKfPfyJRdk',t:'lofi hip hop radio 📚 beats to relax/study to',ch:'Lofi Girl',v:'En vivo',d:'LIVE'},
+    {id:'aqz-KE-bpKQ',t:'Big Buck Bunny 60fps 4K - Blender Open Movie',ch:'Blender',v:'18 M vistas',d:'10:35'},
+    {id:'LXb3EKWsInQ',t:'COSTA RICA IN 4K 60fps HDR (Ultra HD)',ch:'Jacob + Katie Schwarz',v:'145 M vistas',d:'5:14'}
+  ],
+  game:[
+    {id:'MmB9b5njVbA',t:'Official Minecraft Trailer',ch:'Minecraft',v:'168 M vistas',d:'1:44'},
+    {id:'QkkoHAzjnUs',t:'Grand Theft Auto V Trailer',ch:'Rockstar Games',v:'115 M vistas',d:'1:25'},
+    {id:'v7K4vGZv6bU',t:'Sonic CD - Opening Animation HD',ch:'SEGA',v:'4.2 M vistas',d:'1:32'}
+  ],
+  old:[
+    {id:'MnrJzXM7a6o',t:'Steve Jobs introduces iPhone in 2007 (Full)',ch:'John Schroter',v:'46 M vistas',d:'10:19'},
+    {id:'_OBlgSz8sSM',t:'Charlie bit my finger - again !',ch:'HDCYT',v:'895 M vistas',d:'0:56'},
+    {id:'dMH0bHeiRNg',t:'Evolution of Dance',ch:'Judson Laipply',v:'312 M vistas',d:'6:00'}
+  ]
+};
+
+function renderVideos(cat){
+  document.getElementById('vList').innerHTML=catalog[cat].map(v=>`
+    <div class="v-item" onclick="playVideo('${v.id}','${v.t.replace(/'/g,"")}')">
+      <div class="v-thumb"><img src="https://ytimg.com{v.id}/mqdefault.jpg"><span class="v-dur">${v.d}</span></div>
+      <div class="v-info">
+        <div class="v-title">${v.t}</div>
+        <div class="stars">★★★★★ <span class="v-meta">${v.v}</span></div>
+        <div class="v-meta">${v.ch}</div>
+      </div>
+    </div>`).join('');
+}
+
+function playVideo(id,title){
+  const wrap=document.getElementById('playerWrap');
+  wrap.classList.add('open');
+  document.getElementById('ytFrame').src=`https://youtube.com{id}?autoplay=1&playsinline=1`;
+  document.getElementById('navTitle').textContent=title||'Reproduciendo';
+  document.getElementById('closeVidBtn').style.visibility='visible';
+}
+
+function closePlayer(){
+  document.getElementById('playerWrap').classList.remove('open');
+  document.getElementById('ytFrame').src='';
+  document.getElementById('closeVidBtn').style.visibility='hidden';
+  document.getElementById('navTitle').textContent='YouTube';
+}
+
+function searchOrPlay(){
+  const val=document.getElementById('ytInput').value.trim();
+  if(!val)return;
+  const match=val.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+  if(match){playVideo(match[1],'Video de YouTube');return}
+  window.open('https://youtube.com');
+}
+
+function setTab(el,title,cat){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('navTitle').textContent=title;
+  renderVideos(cat);
+}
+
+renderVideos('feat');
+</script>
+</body>
+</html>
