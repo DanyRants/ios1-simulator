@@ -14,6 +14,4 @@ Si no sabes instalar archivos `.ipa` o usas **Android / PC**, abre este enlace d
 ## 📦 Opción 2: Descargar archivo .IPA (iPhone / iPad)
 Para instalarlo como aplicación nativa usando **ESign, AltStore, SideStore o TrollStore**:
 
-⬇️ **[Descargar iPhoneOS1.ipa (v1.0)](https://github.com)**
-
-*(También puedes ver todos los lanzamientos en la sección **[Releases](https://github.com)**).*
+⬇️ **[Ir a la descarga de iPhoneOS1.ipa (v1.0)](https://github.com/DanyRants/ios1-simulator/releases/tag/v1.0)**
